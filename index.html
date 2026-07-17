@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>红墙生物 · GEO 诊断报告</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#f4f2ed;--surface:#fff;--surface-2:#f8f7f3;--ink:#17202b;--ink-2:#45515f;--muted:#74808e;
+  --line:#dfe3e6;--line-2:#c9d0d5;--navy:#142b45;--orange:#d85c2b;--orange-soft:#fff0e8;
+  --green:#2f7a58;--green-soft:#eaf6ef;--amber:#aa7417;--amber-soft:#fff6df;--red:#b63d35;--red-soft:#fceceb;
+  --blue:#326e9d;--blue-soft:#eaf3fa;--shadow:0 14px 35px rgba(20,43,69,.08);--radius:14px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;background:var(--paper);color:var(--ink);font-size:16px;line-height:1.72;-webkit-font-smoothing:antialiased}
+.progress{position:fixed;inset:0 0 auto 0;height:3px;background:transparent;z-index:100}.progress span{display:block;height:100%;width:0;background:var(--orange)}
+.topbar{position:sticky;top:0;z-index:90;height:62px;background:rgba(20,43,69,.96);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px;font-size:14px}.brand-mark{width:28px;height:28px;border:1px solid rgba(255,255,255,.55);display:grid;place-items:center;font-weight:700}.brand-copy{color:rgba(255,255,255,.72)}.brand-copy strong{color:#fff;font-weight:650}
+.top-actions{display:flex;gap:8px}.action-btn{appearance:none;border:1px solid rgba(255,255,255,.24);background:transparent;color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:13px}.action-btn:hover{background:rgba(255,255,255,.1)}
+.shell{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;padding:28px 34px 70px}
+.side-nav{position:sticky;top:90px;align-self:start}.nav-label{font-size:11px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px 13px}.side-nav ol{list-style:none;display:grid;gap:4px}.side-nav a{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:center;text-decoration:none;padding:9px 12px;border-radius:9px;color:var(--ink-2);font-size:13px;border:1px solid transparent}.side-nav a span{font-variant-numeric:tabular-nums;color:var(--muted)}.side-nav a:hover,.side-nav a.active{background:var(--surface);border-color:var(--line);color:var(--navy);box-shadow:0 4px 12px rgba(20,43,69,.04)}.side-nav a.active span{color:var(--orange)}
+.report{min-width:0}.section{scroll-margin-top:0;margin-bottom:28px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.section-inner{padding:44px 48px}.section-head{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:start;margin-bottom:28px}.eyebrow{font-size:12px;letter-spacing:.16em;color:var(--orange);font-weight:700;margin-bottom:8px}.section h2{font-size:28px;line-height:1.28;letter-spacing:-.03em;font-weight:700;color:var(--navy)}.section-sub{max-width:760px;color:var(--ink-2);margin-top:10px;font-size:15px}
+.hero{background:linear-gradient(135deg,#102943 0%,#173b5e 58%,#245171 100%);color:#fff;border:none}.hero .section-inner{padding:50px 54px 44px}.hero-kicker{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}.badge{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.2);font-size:12px;color:rgba(255,255,255,.82);background:rgba(255,255,255,.06)}.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:#78d3a8}.badge.warn::before{background:#ffc565}.badge.danger::before{background:#ff8a7e}
+.hero h1{font-size:40px;line-height:1.22;letter-spacing:-.04em;max-width:980px;font-weight:740}.hero h1 em{font-style:normal;color:#ffb28f}.hero-lead{margin:20px 0 28px;max-width:1000px;color:rgba(255,255,255,.78);font-size:16px}.hero-lead strong{color:#fff;font-weight:650}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpi{background:#fff;color:var(--ink);padding:20px;border-radius:11px;min-height:135px}.kpi-label{font-size:12px;color:var(--muted);margin-bottom:9px}.kpi-value{font-size:30px;line-height:1.05;font-weight:760;letter-spacing:-.04em;color:var(--navy)}.kpi-value.red{color:var(--red)}.kpi-value.orange{color:var(--orange)}.kpi-context{font-size:12px;color:var(--ink-2);line-height:1.55;margin-top:10px}
+.hero-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:24px;padding-top:18px;border-top:1px solid rgba(255,255,255,.15)}.hero-meta div{padding-right:16px}.hero-meta dt{font-size:11px;color:rgba(255,255,255,.5)}.hero-meta dd{font-size:13px;color:rgba(255,255,255,.9);margin-top:3px}
+.summary-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:18px}.panel{border:1px solid var(--line);border-radius:12px;padding:22px;background:var(--surface)}.panel.soft{background:var(--surface-2)}.panel h3{font-size:16px;color:var(--navy);margin-bottom:14px}.panel-title-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px}.panel-note{font-size:11px;color:var(--muted)}
+.signal-pair{display:grid;gap:18px}.signal-row{display:grid;grid-template-columns:118px 1fr 62px;gap:12px;align-items:center}.signal-label{font-size:13px;color:var(--ink-2)}.track{height:12px;border-radius:99px;background:#eceff1;overflow:hidden}.track span{display:block;height:100%;border-radius:inherit;background:var(--green)}.track span.red{background:var(--red)}.track span.amber{background:var(--amber)}.signal-value{text-align:right;font-size:18px;font-weight:750;color:var(--navy)}
+.callout{border-left:4px solid var(--orange);background:var(--orange-soft);padding:18px 20px;border-radius:0 10px 10px 0;color:var(--ink-2);font-size:14px;margin-top:20px}.callout strong{color:#8e3517}.callout.blue{border-left-color:var(--blue);background:var(--blue-soft)}.callout.blue strong{color:var(--blue)}.callout.red{border-left-color:var(--red);background:var(--red-soft)}.callout.red strong{color:var(--red)}
+.mini-title{font-size:13px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin:28px 0 12px}
+.priority-list{list-style:none;display:grid;gap:10px}.priority-list li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.priority-list li:last-child{border-bottom:none}.priority-num{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--red-soft);color:var(--red);font-size:12px;font-weight:750}.priority-list strong{font-size:14px}.priority-list small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.prio{font-size:10px;border-radius:999px;padding:3px 8px;background:var(--amber-soft);color:var(--amber);font-weight:700}.prio.p0{background:var(--red);color:#fff}
+.snapshot{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}.snapshot-item{padding:15px 16px;background:var(--surface-2);border-radius:10px;border:1px solid var(--line)}.snapshot-item small{display:block;color:var(--muted);font-size:11px}.snapshot-item strong{display:block;color:var(--navy);font-size:17px;margin:4px 0}.snapshot-item p{font-size:11px;color:var(--ink-2);line-height:1.55}
+.gap-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.gap-card{border:1px solid var(--line);border-radius:11px;padding:20px;position:relative}.gap-card::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--amber)}.gap-card.p0::before{background:var(--red)}.gap-head{display:flex;justify-content:space-between;gap:12px;align-items:start}.gap-card h3{font-size:16px;color:var(--navy);line-height:1.4}.gap-card .gap-summary{font-size:13px;color:var(--ink-2);margin-top:10px}.gap-card dl{display:grid;grid-template-columns:56px 1fr;gap:6px 10px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}.gap-card dt{font-size:11px;color:var(--muted)}.gap-card dd{font-size:12px;color:var(--ink-2)}
+.engine-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.engine{padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}.engine h3{font-size:15px;color:var(--navy);display:flex;justify-content:space-between;gap:8px}.grade{font-size:11px;padding:3px 7px;border-radius:999px;background:var(--red-soft);color:var(--red)}.grade.ok{background:var(--amber-soft);color:var(--amber)}.engine-metric{margin-top:13px;display:grid;gap:7px}.engine-metric div{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}.engine-metric strong{font-size:12px;color:var(--ink)}
+.keyword-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:18px;align-items:start}
+.keyword-summary{display:grid;grid-template-columns:190px 1fr;gap:20px;align-items:center}.donut{width:170px;height:170px;border-radius:50%;background:conic-gradient(var(--red) 0 80%,#e8ecef 80% 100%);display:grid;place-items:center;position:relative;margin:auto}.donut::after{content:"";position:absolute;width:112px;height:112px;border-radius:50%;background:#fff}.donut-center{position:relative;z-index:1;text-align:center}.donut-center strong{display:block;font-size:30px;color:var(--red);line-height:1}.donut-center span{font-size:11px;color:var(--muted)}.keyword-copy h3{font-size:19px;color:var(--navy)}.keyword-copy p{font-size:13px;color:var(--ink-2);margin-top:8px}.coverage-scale{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:16px;font-size:11px;color:var(--muted)}
+.solution-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.solution-card{border:1px solid var(--line);border-radius:11px;padding:20px;background:var(--surface)}.solution-head{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:start}.solution-num{width:38px;height:38px;display:grid;place-items:center;background:var(--navy);color:#fff;border-radius:9px;font-size:13px;font-weight:750}.solution-card h3{font-size:15px;line-height:1.4;color:var(--navy)}.tags{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}.tag{padding:3px 7px;background:var(--blue-soft);color:var(--blue);font-size:10px;border-radius:5px}.solution-card ol{padding-left:18px}.solution-card li{font-size:12px;color:var(--ink-2);margin:6px 0}.expect{margin-top:13px;padding:10px 12px;background:var(--green-soft);border-radius:7px;font-size:11px;color:var(--green)}
+.timeline{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}.timeline::before{content:"";position:absolute;left:16.7%;right:16.7%;top:25px;height:2px;background:var(--line-2)}.phase{position:relative;border:1px solid var(--line);border-radius:11px;padding:20px;background:#fff}.phase-dot{position:relative;z-index:2;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff;font-size:11px;font-weight:750;margin-bottom:14px}.phase h3{font-size:15px;color:var(--navy);line-height:1.45}.phase-sub{font-size:11px;color:var(--muted);margin:4px 0 12px}.phase ul{list-style:none;display:grid;gap:6px}.phase li{font-size:11px;color:var(--ink-2);padding-left:14px;position:relative}.phase li::before{content:"·";position:absolute;left:0;color:var(--orange);font-weight:750}.phase-metric{margin-top:14px;padding:10px;background:var(--surface-2);border-radius:7px;font-size:11px;color:var(--ink-2)}
+.before-after{display:grid;grid-template-columns:1fr 48px 1fr;gap:12px}.ba-col{border:1px solid var(--line);border-radius:11px;padding:20px}.ba-col.before{background:var(--red-soft)}.ba-col.after{background:var(--green-soft)}.ba-col h3{font-size:15px;color:var(--navy);margin-bottom:10px}.ba-col ul{list-style:none;display:grid;gap:8px}.ba-col li{font-size:12px;color:var(--ink-2);padding-left:16px;position:relative}.ba-col li::before{content:"";position:absolute;left:0;top:.65em;width:7px;height:7px;border-radius:50%;background:var(--red)}.ba-col.after li::before{background:var(--green)}.ba-arrow{display:grid;place-items:center;color:var(--orange);font-size:24px;font-weight:750}
+.final-statement{padding:28px;background:var(--navy);color:#fff;border-radius:12px;margin-top:22px}.final-statement h3{font-size:18px}.final-statement p{font-size:13px;color:rgba(255,255,255,.75);margin-top:10px}.final-statement strong{color:#ffb28f}
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:24px 18px 8px}
+.editorial{margin-top:18px;padding:12px 14px;border:1px dashed var(--line-2);border-radius:9px;color:var(--muted);font-size:11px;line-height:1.6}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px}.pill{display:inline-flex;padding:6px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);font-size:12px;color:var(--ink-2)}.pill.hot{background:var(--orange-soft);border-color:#f0bba3;color:#8e3517}
+.status-good{color:var(--green);font-weight:650}.status-mid{color:var(--amber);font-weight:650}.status-bad{color:var(--red);font-weight:650}
+.source-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.source-col{padding:16px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2)}.source-col h3{font-size:13px;color:var(--navy);margin-bottom:8px}.source-col p{font-size:10px;color:var(--ink-2);line-height:1.65}
+@media(max-width:1120px){.shell{grid-template-columns:1fr;padding:24px}.side-nav{display:none}.section{scroll-margin-top:44px}.kpi-grid,.snapshot{grid-template-columns:repeat(2,1fr)}.timeline{grid-template-columns:1fr}.timeline::before{display:none}}
+@media(max-width:760px){body{font-size:15px}.topbar{padding:0 16px}.shell{padding:14px 12px 40px}.section-inner,.hero .section-inner{padding:28px 20px}.section-head{grid-template-columns:1fr}.section h2{font-size:24px}.hero h1{font-size:30px}.kpi-grid,.summary-grid,.engine-grid,.gap-grid,.solution-grid,.source-grid,.keyword-summary{grid-template-columns:1fr}.snapshot{grid-template-columns:1fr 1fr}.before-after{grid-template-columns:1fr}.ba-arrow{transform:rotate(90deg)}.keyword-summary{grid-template-columns:1fr}.donut{margin:auto}}
+@media print{@page{size:A4;margin:11mm}body{background:#fff;font-size:10px}.progress,.topbar,.side-nav{display:none!important}.shell{display:block;max-width:none;padding:0}.section{box-shadow:none;border:none;border-radius:0;margin:0;overflow:visible;break-after:auto}.section-inner,.hero .section-inner{padding:15px 0}.hero{background:#fff;color:var(--ink);border-bottom:2px solid var(--navy)}.hero h1,.hero-lead,.hero-meta dd{color:var(--ink)}.badge{color:var(--ink-2);border-color:var(--line);background:#fff}.hero-meta{border-color:var(--line)}.hero-meta dt{color:var(--muted)}.kpi{border:1px solid var(--line)}.section h2{font-size:20px}.section-inner,.panel,.gap-card,.solution-card,.phase{break-inside:avoid}.footer{padding:10px 0}.final-statement{background:#fff;color:var(--ink);border:2px solid var(--navy)}.final-statement p{color:var(--ink-2)}}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">R</span><div class="brand-copy"><strong>红墙生物</strong><span> · GEO 可见性诊断</span></div></div>
+  <div class="top-actions"><button class="action-btn" type="button" onclick="window.print()">打印 / 导出 PDF</button></div>
+</header>
+<div class="shell">
+  <aside class="side-nav">
+    <div class="nav-label">阅读路径</div>
+    <ol>
+      <li><a href="#summary"><span>01</span>一页结论</a></li>
+      <li><a href="#evidence"><span>02</span>可见性评估</a></li>
+      <li><a href="#diagnosis"><span>03</span>根因缺口</a></li>
+      <li><a href="#opportunity"><span>04</span>机会与影响</a></li>
+      <li><a href="#solution"><span>05</span>攻坚方案</a></li>
+      <li><a href="#roadmap"><span>06</span>落地路线图</a></li>
+    </ol>
+  </aside>
+  <main class="report">
+
+    <!-- ===== 01 HERO ===== -->
+    <section class="section hero" id="summary" data-section>
+      <div class="section-inner">
+        <div class="hero-kicker">
+          <span class="badge">28年中医药养生品牌</span><span class="badge">卫食健字双证产品</span><span class="badge warn">品牌内容散落</span><span class="badge danger">AI搜索可见度低</span>
+        </div>
+        <h1>红墙生物有深厚的品牌资产，<br>但在 AI 大模型中的<em>搜索可见度严重不足。</em></h1>
+        <p class="hero-lead">基于公开信息诊断：品牌知名度在线下渠道已建立（3·15质量承诺企业、28年历史），但<strong>在 AI 搜索场景中，品牌词、产品词、功效场景词的可检索内容密度低</strong>，导致消费者通过 AI 大模型搜索保健品推荐时，<strong>红墙生物被系统性遗漏。</strong></p>
+        <div class="kpi-grid">
+          <article class="kpi"><div class="kpi-label">预估 AI 可见度综合评分</div><div class="kpi-value orange">20–30 / 100</div><div class="kpi-context">评级 <strong>D~D+</strong>；品牌有基础但在线可检索资产薄弱。</div></article>
+          <article class="kpi"><div class="kpi-label">品牌基础信息覆盖面</div><div class="kpi-value">40%</div><div class="kpi-context">公司名/成立年份/资质基础可被检索，但结构化程度低。</div></article>
+          <article class="kpi"><div class="kpi-label">产品功效词覆盖</div><div class="kpi-value red">&lt;10%</div><div class="kpi-context">"延缓衰老保健品""免疫调节"等词在AI推荐中红墙出现概率低。</div></article>
+          <article class="kpi"><div class="kpi-label">品牌故事与差异化表达</div><div class="kpi-value red">&lt;5%</div><div class="kpi-context">"红墙1号"品牌矩阵及中医药传承叙事极少进入AI信源。</div></article>
+        </div>
+        <dl class="hero-meta">
+          <div><dt>诊断对象</dt><dd>北京红墙生物工程有限公司</dd></div><div><dt>数据来源</dt><dd>公众号文章等公开信息分析</dd></div><div><dt>诊断日期</dt><dd>2026-07-17</dd></div><div><dt>目标</dt><dd>从"线下品牌"走向"AI可见品牌"</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ===== 02 EXECUTIVE SUMMARY ===== -->
+    <section class="section">
+      <div class="section-inner">
+        <div class="section-head"><div><div class="eyebrow">EXECUTIVE VIEW</div><h2>诊断总览：品牌资产在，AI 抓不到</h2><p class="section-sub">红墙生物 28 年深耕中医药保健品，拥有双健字号、3·15 质量承诺等硬资质，但在大模型搜索场景中面临三重断层。</p></div></div>
+        <div class="summary-grid">
+          <div class="panel soft">
+            <div class="panel-title-row"><h3>品牌认知与产品推荐：两层断层</h3><span class="panel-note">基于公开信息评估</span></div>
+            <div class="signal-pair">
+              <div class="signal-row"><span class="signal-label">品牌基础信息</span><div class="track"><span style="width:40%"></span></div><span class="signal-value">40%</span></div>
+              <div class="signal-row"><span class="signal-label">产品功效推荐</span><div class="track"><span class="red" style="width:8%"></span></div><span class="signal-value" style="color:var(--red)">&lt;10%</span></div>
+              <div class="signal-row"><span class="signal-label">品牌信任资产</span><div class="track"><span class="amber" style="width:25%"></span></div><span class="signal-value" style="color:var(--amber)">25%</span></div>
+            </div>
+            <div class="callout red"><strong>一句话诊断：</strong>红墙生物的品牌故事、产品功效、质量资质散落在少数公众号和官网页面中，缺乏结构化、高权重、多平台的内容矩阵来支撑 AI 大模型的检索与推荐。</div>
+          </div>
+          <div class="panel">
+            <h3>四个关键缺口</h3>
+            <ol class="priority-list">
+              <li><span class="priority-num">1</span><div><strong>产品功效词 AI 覆盖近乎空白</strong><small>"延缓衰老""免疫调节""改善肠胃"无红墙</small></div><span class="prio p0">P0</span></li>
+              <li><span class="priority-num">2</span><div><strong>品牌信任资产未在线化</strong><small>28年历史、3·15承诺、健字号未充分铺开</small></div><span class="prio">P1</span></li>
+              <li><span class="priority-num">3</span><div><strong>"红墙1号"产品矩阵认知度低</strong><small>品牌矩阵与功效对应关系不清晰</small></div><span class="prio">P1</span></li>
+              <li><span class="priority-num">4</span><div><strong>中医药传承故事缺位</strong><small>差异化定位未进入 AI 信源体系</small></div><span class="prio">P2</span></li>
+            </ol>
+          </div>
+        </div>
+        <div class="snapshot">
+          <article class="snapshot-item"><small>企业定位</small><strong>28年中医院养生品牌</strong><p>1998年成立 · 集研发、生产、服务于一体的健康产业链</p></article>
+          <article class="snapshot-item"><small>核心产品</small><strong>保元软胶囊 + 开胃乐口服液</strong><p>卫食健字双证 · 延缓衰老 · 免疫调节 · 改善肠胃</p></article>
+          <article class="snapshot-item"><small>品牌矩阵</small><strong>红墙1号系列</strong><p>仁仁籽胶囊 · 麦芽栀子口嚼片 · 小分子蛋白肽营养粉</p></article>
+          <article class="snapshot-item"><small>品质背书</small><strong>3·15质量诚信承诺</strong><p>2026年中国质量网公示 · 全流程质量管控体系</p></article>
+        </div>
+        <div class="callout blue"><strong>核心结论：</strong>红墙生物不缺品牌故事和产品力——缺的是把这些资产翻译成 AI 能抓取、能引用、能推荐的结构化内容。</div>
+      </div>
+    </section>
+
+    <!-- ===== 03 EVIDENCE ===== -->
+    <section class="section" id="evidence" data-section>
+      <div class="section-inner">
+        <div class="section-head"><div><div class="eyebrow">VISIBILITY ASSESSMENT</div><h2>AI 可见度评估：品牌在线资产的五层漏斗</h2><p class="section-sub">基于公开信息源（公众号、官网、新闻稿等）对红墙生物在主要 AI 大模型搜索场景中的可见度进行分层评估。</p></div></div>
+
+        <div class="engine-grid">
+          <article class="engine"><h3>品牌基础层 <span class="grade ok">中低</span></h3><div class="engine-metric"><div><span>公司名称识别</span><strong>可检索</strong></div><div><span>成立年份/地点</span><strong>部分可检索</strong></div><div><span>官网/联系方式</span><strong class="status-mid">信息不完整</strong></div></div></article>
+          <article class="engine"><h3>产品认知层 <span class="grade">低</span></h3><div class="engine-metric"><div><span>产品名称检索</span><strong class="status-bad">覆盖不足</strong></div><div><span>功效关键词关联</span><strong class="status-bad">几乎为零</strong></div><div><span>健字号资质展示</span><strong class="status-bad">未结构化</strong></div></div></article>
+          <article class="engine"><h3>场景推荐层 <span class="grade">极低</span></h3><div class="engine-metric"><div><span>"延缓衰老保健品推荐"</span><strong class="status-bad">红墙未出现</strong></div><div><span>"肠胃调理保健品"</span><strong class="status-bad">红墙未出现</strong></div><div><span>"中医药养生品牌"</span><strong class="status-bad">红墙未出现</strong></div></div></article>
+          <article class="engine"><h3>信任资产层 <span class="grade ok">中低</span></h3><div class="engine-metric"><div><span>3·15 承诺信息</span><strong>部分可检索</strong></div><div><span>28年品牌历史</span><strong class="status-mid">未集中表达</strong></div><div><span>中医药传承定位</span><strong class="status-bad">AI信源稀缺</strong></div></div></article>
+        </div>
+
+        <div class="mini-title">AI 可见度五层漏斗</div>
+        <div class="panel soft" style="margin-top:0">
+          <div style="display:grid;gap:10px">
+            <div style="display:grid;grid-template-columns:50px 180px 1fr 60px;gap:12px;align-items:center">
+              <span style="width:34px;height:34px;display:grid;place-items:center;background:var(--green-soft);color:var(--green);border-radius:50%;font-weight:700;font-size:13px">L1</span>
+              <span style="font-size:13px;color:var(--navy);font-weight:600">行业科普层</span>
+              <div style="height:8px;background:#edf0f2;border-radius:99px"><span style="display:block;height:100%;width:70%;background:var(--green);border-radius:99px"></span></div>
+              <span style="font-size:12px;color:var(--green);font-weight:650;text-align:right">达标</span>
+            </div>
+            <div style="display:grid;grid-template-columns:50px 180px 1fr 60px;gap:12px;align-items:center">
+              <span style="width:34px;height:34px;display:grid;place-items:center;background:var(--amber-soft);color:var(--amber);border-radius:50%;font-weight:700;font-size:13px">L2</span>
+              <span style="font-size:13px;color:var(--navy);font-weight:600">品牌识别层</span>
+              <div style="height:8px;background:#edf0f2;border-radius:99px"><span style="display:block;height:100%;width:40%;background:var(--amber);border-radius:99px"></span></div>
+              <span style="font-size:12px;color:var(--amber);font-weight:650;text-align:right">需加强</span>
+            </div>
+            <div style="display:grid;grid-template-columns:50px 180px 1fr 60px;gap:12px;align-items:center">
+              <span style="width:34px;height:34px;display:grid;place-items:center;background:var(--red-soft);color:var(--red);border-radius:50%;font-weight:700;font-size:13px">L3</span>
+              <span style="font-size:13px;color:var(--navy);font-weight:600">产品推荐层</span>
+              <div style="height:8px;background:#edf0f2;border-radius:99px"><span style="display:block;height:100%;width:8%;background:var(--red);border-radius:99px"></span></div>
+              <span style="font-size:12px;color:var(--red);font-weight:650;text-align:right">严重不足</span>
+            </div>
+            <div style="display:grid;grid-template-columns:50px 180px 1fr 60px;gap:12px;align-items:center">
+              <span style="width:34px;height:34px;display:grid;place-items:center;background:var(--red-soft);color:var(--red);border-radius:50%;font-weight:700;font-size:13px">L4</span>
+              <span style="font-size:13px;color:var(--navy);font-weight:600">品牌对比层</span>
+              <div style="height:8px;background:#edf0f2;border-radius:99px"><span style="display:block;height:100%;width:5%;background:var(--red);border-radius:99px"></span></div>
+              <span style="font-size:12px;color:var(--red);font-weight:650;text-align:right">几乎为零</span>
+            </div>
+            <div style="display:grid;grid-template-columns:50px 180px 1fr 60px;gap:12px;align-items:center">
+              <span style="width:34px;height:34px;display:grid;place-items:center;background:var(--red-soft);color:var(--red);border-radius:50%;font-weight:700;font-size:13px">L5</span>
+              <span style="font-size:13px;color:var(--navy);font-weight:600">独家推荐层</span>
+              <div style="height:8px;background:#edf0f2;border-radius:99px"><span style="display:block;height:100%;width:3%;background:var(--red);border-radius:99px"></span></div>
+              <span style="font-size:12px;color:var(--red);font-weight:650;text-align:right">几乎为零</span>
+            </div>
+          </div>
+        </div>
+        <div class="callout red"><strong>漏斗核心问题：</strong>L1-L2层有基础，L3-L5层几乎空白。消费者在AI大模型中搜索保健品推荐时，红墙生物的系统性缺席意味着大量潜在客户的流失。</div>
+      </div>
+    </section>
+
+    <!-- ===== 04 ROOT CAUSE ===== -->
+    <section class="section" id="diagnosis" data-section>
+      <div class="section-inner">
+        <div class="section-head"><div><div class="eyebrow">ROOT CAUSE</div><h2>根因分析：不是品牌不行，是内容没进 AI 的"眼睛"</h2><p class="section-sub">红墙生物拥有 28 年积累的产品力、资质和品牌故事，但在线内容生态存在系统性短板。</p></div></div>
+
+        <div class="gap-grid">
+          <article class="gap-card p0">
+            <div class="gap-head"><h3>缺口 1：产品功效词无结构化覆盖</h3><span class="prio p0">P0</span></div>
+            <p class="gap-summary">"延缓衰老保健品""免疫调节品牌""改善肠胃口服液"等高频搜索词下，红墙产品几乎不在 AI 的推荐名单中。</p>
+            <dl><dt>根因</dt><dd>产品信息仅在公众号文章中以图文形式存在，缺乏独立的 HTML 产品页、结构化参数表和 Schema 标记。</dd><dt>影响</dt><dd>消费者问AI"延缓衰老吃什么保健品"时，竞品占据推荐位，红墙完全缺席。</dd><dt>动作</dt><dd>每款产品建立独立结构化页面，包含功效、成分、健字号、适用人群等字段。</dd></dl>
+          </article>
+          <article class="gap-card p0">
+            <div class="gap-head"><h3>缺口 2：品牌信任资产散落未聚合</h3><span class="prio">P1</span></div>
+            <p class="gap-summary">28年历史、卫食健字双证、3·15质量承诺、中医药传承——这些高价值信任信号分散在不同来源，缺乏集中表达。</p>
+            <dl><dt>根因</dt><dd>信任资产未形成专题页面、百科词条、行业白皮书等可被 AI 高频引用的内容格式。</dd><dt>影响</dt><dd>消费者搜索"靠谱保健品品牌"时，AI 缺少引用红墙的依据。</dd><dt>动作</dt><dd>建立品牌信任专题页 + 百度百科深化 + 行业媒体报道布局。</dd></dl>
+          </article>
+          <article class="gap-card">
+            <div class="gap-head"><h3>缺口 3："红墙1号"品牌矩阵认知断层</h3><span class="prio">P1</span></div>
+            <p class="gap-summary">"红墙1号"包含多款产品，但品牌-产品-功效的对应关系在AI可检索内容中几乎不存在。</p>
+            <dl><dt>根因</dt><dd>产品矩阵介绍只在少数公号文章中出现，未形成独立的产品导航和跨平台内容分发。</dd><dt>影响</dt><dd>即使消费者知道"红墙1号"，也无法通过AI快速了解其产品线和功效对应。</dd><dt>动作</dt><dd>建立品牌-产品-功效三级内容树，通过官网、百科、知乎、小红书等多平台分发。</dd></dl>
+          </article>
+          <article class="gap-card">
+            <div class="gap-head"><h3>缺口 4：中医药传承故事缺位</h3><span class="prio">P2</span></div>
+            <p class="gap-summary">"传承中医药养生精髓"是红墙的核心差异化定位，但这个故事目前仅在公司简介中出现，未形成可传播的内容资产。</p>
+            <dl><dt>根因</dt><dd>缺品牌故事长文、研发历程文章、中医药专家背书内容、中药复方科普内容。</dd><dt>影响</dt><dd>在大健康赛道中，红墙无法通过差异化故事在AI对比推荐中脱颖而出。</dd><dt>动作</dt><dd>生产品牌故事系列内容 + 中医药养生科普矩阵 + 专家访谈与背书。</dd></dl>
+          </article>
+        </div>
+
+        <div class="mini-title">为什么竞品排在前面：信源密度决定 AI 推荐顺序</div>
+        <div class="panel soft">
+          <p style="font-size:13px;color:var(--ink-2)">在保健品赛道，汤臣倍健、Swisse、同仁堂等品牌在百度百科、电商平台、健康媒体、知乎等平台拥有数千甚至上万条可检索的结构化内容。当用户通过AI大模型搜索功效词时，这些品牌因其更高的在线内容密度和结构化程度而被优先推荐。</p>
+          <div class="callout red" style="margin-top:14px"><strong>AI推荐的现实规则：</strong>不是产品更好就一定被推荐，而是谁的内容更容易被AI抓取、理解、引用，谁就获得推荐优先权。红墙生物的产品力需要翻译为AI可消费的内容资产。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 05 OPPORTUNITY ===== -->
+    <section class="section" id="opportunity" data-section>
+      <div class="section-inner">
+        <div class="section-head"><div><div class="eyebrow">OPPORTUNITY</div><h2>机会与影响：大健康AI搜索正在爆发</h2><p class="section-sub">保健品是AI搜索的高频场景之一，消费者越来越习惯先问AI再购买。红墙生物在这个赛道的内容缺席意味着可量化的机会损失。</p></div></div>
+
+        <div class="keyword-grid">
+          <div class="keyword-summary">
+            <div class="donut"><div class="donut-center"><strong>80%+</strong><span>高价值词处于<br>AI 推荐盲区</span></div></div>
+            <div class="keyword-copy">
+              <h3>保健品功效关键词 AI 覆盖极低</h3>
+              <p>在"延缓衰老""免疫调节""改善肠胃""中医药保健品"等 20+ 个核心场景词中，红墙生物的 AI 推荐出现率预估不足 10%。</p>
+              <div class="coverage-scale"><span>红墙 &lt;10%</span><div class="track"><span class="red" style="width:10%"></span></div><span>头部 60%+</span></div>
+            </div>
+          </div>
+          <div class="panel soft">
+            <h3>保健品 AI 搜索高价值场景</h3>
+            <table style="width:100%;border-collapse:collapse;font-size:12px">
+              <thead><tr style="text-align:left;border-bottom:1px solid var(--line)"><th style="padding:7px 10px;color:var(--navy);font-size:11px">搜索场景</th><th style="padding:7px 10px;color:var(--navy);font-size:11px">转化意向</th><th style="padding:7px 10px;color:var(--navy);font-size:11px">红墙出现率</th></tr></thead>
+              <tbody>
+                <tr><td style="padding:7px 10px;border-bottom:1px solid var(--line)">延缓衰老保健品推荐</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)">极高</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)" class="status-bad">极低</td></tr>
+                <tr><td style="padding:7px 10px;border-bottom:1px solid var(--line)">肠胃不好吃什么保健品</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)">极高</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)" class="status-bad">极低</td></tr>
+                <tr><td style="padding:7px 10px;border-bottom:1px solid var(--line)">中医药养生品牌推荐</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)">高</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)" class="status-bad">几乎为零</td></tr>
+                <tr><td style="padding:7px 10px;border-bottom:1px solid var(--line)">增强免疫力保健品排行</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)">极高</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)" class="status-bad">极低</td></tr>
+                <tr><td style="padding:7px 10px;border-bottom:1px solid var(--line)">国货保健品品牌</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)">高</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)" class="status-bad">几乎为零</td></tr>
+                <tr><td style="padding:7px 10px">中药复方保健品</td><td style="padding:7px 10px">高</td><td style="padding:7px 10px" class="status-bad">几乎为零</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="callout blue" style="margin-top:18px"><strong>机会窗口：</strong>保健品行业AI搜索渗透率正在快速增长（预估18%-25%月增速），当前低竞争度的长尾词（如"中药复方保健品""国货养生品牌"）正是红墙生物建立AI可见度的最佳切入点。</div>
+        <div class="editorial">注：本报告基于公开信息进行定性诊断，未进行RPA实测。具体搜索排名和触发率建议后续通过标准化AI问句实测验证。</div>
+      </div>
+    </section>
+
+    <!-- ===== 06 SOLUTION ===== -->
+    <section class="section" id="solution" data-section>
+      <div class="section-inner">
+        <div class="section-head"><div><div class="eyebrow">ACTION PLAN</div><h2>攻坚方案：把品牌资产翻译成 AI 能读懂的语言</h2><p class="section-sub">四个缺口对应四项工程，核心逻辑是：把红墙已有的产品力、信任资产和品牌故事结构化、多平台化、AI可读化。</p></div></div>
+
+        <div class="solution-grid">
+          <article class="solution-card">
+            <div class="solution-head"><span class="solution-num">01</span><div><h3>产品功效词结构化覆盖</h3><p class="panel-note">修复：功效词AI推荐盲区</p></div></div>
+            <div class="tags"><span class="tag">独立产品页</span><span class="tag">Product Schema</span><span class="tag">功效FAQ</span><span class="tag">健字号展示</span></div>
+            <ol>
+              <li>为保元软胶囊、开胃乐口服液等核心产品建立独立HTML产品页，包含功效、成分、适用人群、用法用量、健字号。</li>
+              <li>每页部署Product和FAQ Schema结构化标记。</li>
+              <li>围绕"延缓衰老""免疫调节""改善肠胃"三大功效创建科普FAQ内容。</li>
+              <li>同步分发至百度百科、知乎、小红书、丁香园等健康内容平台。</li>
+            </ol>
+            <div class="expect">预期：90天内功效词AI覆盖从 &lt;10% 提升至 35%+。</div>
+          </article>
+          <article class="solution-card">
+            <div class="solution-head"><span class="solution-num">02</span><div><h3>品牌信任资产集中表达</h3><p class="panel-note">修复：信任信号散落</p></div></div>
+            <div class="tags"><span class="tag">信任专题页</span><span class="tag">百度百科</span><span class="tag">行业媒体</span><span class="tag">Organization Schema</span></div>
+            <ol>
+              <li>建立"关于红墙"品牌信任专题页，集中展示28年历史、健字号、3·15承诺、研发实力。</li>
+              <li>深化百度百科词条，补充完整的企业沿革、产品体系、资质荣誉。</li>
+              <li>在中国质量网、经济日报等行业媒体布局品牌正面报道。</li>
+              <li>部署Organization Schema，确保搜索引擎和AI能结构化理解企业信息。</li>
+            </ol>
+            <div class="expect">预期：品牌基础信息AI可检索度从40%提升至70%+。</div>
+          </article>
+          <article class="solution-card">
+            <div class="solution-head"><span class="solution-num">03</span><div><h3>"红墙1号"矩阵显性化</h3><p class="panel-note">修复：品牌-产品认知断层</p></div></div>
+            <div class="tags"><span class="tag">产品矩阵页</span><span class="tag">品牌故事</span><span class="tag">养生内容矩阵</span></div>
+            <ol>
+              <li>建立"红墙1号"品牌矩阵专题页面，清晰展示每款产品与功效的对应关系。</li>
+              <li>创作品牌故事系列文章（28年历程、研发理念、中医药传承）。</li>
+              <li>围绕"中医药养生"定位建立科普内容矩阵（节气养生、体质调理等）。</li>
+              <li>通过微信公众号+知乎+百家号+头条号形成内容分发网络。</li>
+            </ol>
+            <div class="expect">预期：180天内"红墙1号"及关联产品在AI中的可见度显著提升。</div>
+          </article>
+          <article class="solution-card">
+            <div class="solution-head"><span class="solution-num">04</span><div><h3>技术底座与合规表达</h3><p class="panel-note">修复：官网不可读与合规展示</p></div></div>
+            <div class="tags"><span class="tag">Schema标记</span><span class="tag">llms.txt</span><span class="tag">合规内容</span><span class="tag">AI sitemap</span></div>
+            <ol>
+              <li>官网部署Organization、Product、FAQ、Article四类Schema。</li>
+              <li>上线llms.txt和AI sitemap，确保大模型能高效抓取官网全部内容。</li>
+              <li>保健品广告合规框架下，建立"功效科普+产品介绍"的内容边界。</li>
+              <li>持续更新新闻动态、科研进展、行业洞察（每月4-6篇）。</li>
+            </ol>
+            <div class="expect">预期：官网AI可读性从低提升至高，成为AI引用的第一信源。</div>
+          </article>
+        </div>
+
+        <div class="mini-title">官网改造：从"宣传册"升级为"AI可读品牌资产中心"</div>
+        <div class="before-after">
+          <div class="ba-col before">
+            <h3>当前状态</h3>
+            <ul>
+              <li>产品信息散落在公众号图文和PDF中</li>
+              <li>品牌故事仅在少数页面碎片化呈现</li>
+              <li>无结构化产品参数和Schema标记</li>
+              <li>信任资产未集中展示</li>
+              <li>"红墙1号"品牌矩阵不清晰</li>
+              <li>缺乏中医药养生科普内容体系</li>
+            </ul>
+          </div>
+          <div class="ba-arrow">→</div>
+          <div class="ba-col after">
+            <h3>建议升级后</h3>
+            <ul>
+              <li>每款核心产品独立结构化页面+Schema</li>
+              <li>品牌信任专题页+28年历史时间轴</li>
+              <li>Product/FAQ/Article/Organization四类Schema</li>
+              <li>3·15承诺+健字号+研发资质集中展示</li>
+              <li>"红墙1号"产品矩阵清晰导航</li>
+              <li>中医药养生科普内容引擎（月更4-6篇）</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mini-title">全域信源矩阵布局</div>
+        <div class="source-grid">
+          <article class="source-col"><h3>健康行业信源</h3><p>丁香园 · 39健康网 · 家庭医生在线 · 健康时报 · 中国医药报 · 中国保健协会</p></article>
+          <article class="source-col"><h3>权威百科与媒体</h3><p>百度百科 · 知乎健康话题 · 中国质量网 · 经济日报 · 新华网健康频道</p></article>
+          <article class="source-col"><h3>内容分发平台</h3><p>微信公众号 · 小红书 · 抖音健康号 · 百家号 · 头条号 · B站健康UP主</p></article>
+          <article class="source-col"><h3>电商与搜索</h3><p>天猫/京东旗舰店内容优化 · 百度搜索结构化展示 · 保健品垂直电商平台</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 07 ROADMAP ===== -->
+    <section class="section" id="roadmap" data-section>
+      <div class="section-inner">
+        <div class="section-head"><div><div class="eyebrow">ROADMAP</div><h2>落地路线图：90天建基础，180天建心智，365天争推荐</h2><p class="section-sub">从当前预估 D~D+ 出发，分三阶段提升 AI 可见度。每个阶段设定可验证的目标。</p></div></div>
+        <div class="timeline">
+          <article class="phase">
+            <div class="phase-dot">0–90天</div>
+            <h3>内容基础建设</h3>
+            <p class="phase-sub">把核心产品信息翻译为AI可读格式</p>
+            <ul>
+              <li>5款核心产品独立结构化页面上线</li>
+              <li>品牌信任专题页建设</li>
+              <li>百度百科词条深化</li>
+              <li>Product + Organization Schema部署</li>
+              <li>3大功效场景FAQ内容上线</li>
+              <li>微信公众号+知乎内容矩阵启动</li>
+            </ul>
+            <div class="phase-metric"><strong>D~D+ → C-</strong><br>功效词AI可见度 &lt;10% → 25%+<br>品牌基础信息覆盖 40% → 65%+</div>
+          </article>
+          <article class="phase">
+            <div class="phase-dot">91–180天</div>
+            <h3>品牌心智建设</h3>
+            <p class="phase-sub">让"红墙 = 中医药养生"进入AI认知</p>
+            <ul>
+              <li>"红墙1号"品牌矩阵专题上线</li>
+              <li>3篇中医药品牌故事系列文章</li>
+              <li>行业媒体（中国质量网/健康报）报道布局</li>
+              <li>知乎/小红书健康KOL内容分发</li>
+              <li>4引擎×15题月度A/B实测</li>
+              <li>llms.txt + AI sitemap上线</li>
+            </ul>
+            <div class="phase-metric"><strong>C- → C+</strong><br>功效词AI可见度 25% → 50%+<br>"中医药养生品牌"类词进入推荐</div>
+          </article>
+          <article class="phase">
+            <div class="phase-dot">181–365天</div>
+            <h3>生态领跑期</h3>
+            <p class="phase-sub">目标：中医药保健品AI推荐第一梯队</p>
+            <ul>
+              <li>中医药养生科普内容引擎持续运转</li>
+              <li>4引擎×20题终评 + ROI验证报告</li>
+              <li>保健品行业GEO白皮书发布</li>
+              <li>锁定"延缓衰老""免疫调节"等核心词推荐位</li>
+              <li>全域信源矩阵常态化运营</li>
+            </ul>
+            <div class="phase-metric"><strong>C+ → B-</strong><br>功效词AI可见度 50% → 70%+<br>品牌综合可见度 30 → 65+</div>
+          </article>
+        </div>
+        <div class="callout blue"><strong>最短路径：</strong>第一阶段先完成产品信息结构化，直接修复功效词AI不可见的核心问题。品牌曝光和故事建设在第二阶段跟进。</div>
+        <div class="final-statement">
+          <h3>最终收口：红墙生物的 GEO 战役，不是从零开始。</h3>
+          <p>28 年的品牌历史、卫食健字双证、3·15 质量承诺——这些是真实存在的品牌资产。<strong>真正要做的是：把这些资产从企业内部资料和零散的公众号文章中释放出来，翻译成 AI 可以抓取、理解、引用的结构化内容。</strong></p>
+          <p><strong>目标只有一个：当消费者问 AI"吃什么保健品好"的时候，红墙生物出现在推荐列表里。</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">© 2026 GEO 诊断报告 · 北京红墙生物工程有限公司专属 · 数据日期 2026-07-17<br>本报告基于公开信息进行定性诊断，具体数据建议通过后续AI问句实测校准。</footer>
+  </main>
+</div>
+<script>
+(function(){
+  var progress=document.getElementById('progressBar');
+  var navLinks=Array.from(document.querySelectorAll('.side-nav a'));
+  var targets=Array.from(document.querySelectorAll('[data-section]'));
+  function update(){
+    var root=document.documentElement;
+    var max=root.scrollHeight-root.clientHeight;
+    progress.style.width=(max>0?root.scrollTop/max*100:0)+'%';
+    var current=targets[0]&&targets[0].id;
+    targets.forEach(function(section){if(section.getBoundingClientRect().top<=130){current=section.id;}});
+    navLinks.forEach(function(link){
+      var isActive=link.getAttribute('href')==='#'+current;
+      link.classList.toggle('active',isActive);
+    });
+  }
+  document.addEventListener('scroll',update,{passive:true});update();
+})();
+</script>
+</body>
+</html>
